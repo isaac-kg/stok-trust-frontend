@@ -23,7 +23,7 @@ const readline = require("readline");
 // ── Locate .env ──────────────────────────────────────────────────────────────
 
 const envCandidates = [
-  path.join(__dirname, "..", "..", "stok-trust-backend", ".env"),
+  path.join(__dirname, "..", "..", "stok-trust-frontend", ".env"),
   path.join(__dirname, "..", ".env"),
   path.join(process.cwd(), ".env"),
 ];
