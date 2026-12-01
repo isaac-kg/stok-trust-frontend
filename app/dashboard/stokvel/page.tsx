@@ -116,10 +116,7 @@ export default function StokvelPage(): React.ReactElement {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
           {stokvels?.map((stokvel: Stokvel) => {
             const isAdmin = stokvel?.adminIds?.includes(user?._id ?? "");
-            const needsSetup = isAdmin && !stokvel.isActive;
-            const href = needsSetup
-              ? `/dashboard/constitution-builder/${stokvel._id}`
-              : `/dashboard/stokvel/${stokvel._id}`;
+            const href = `/dashboard/stokvel/${stokvel._id}`;
 
             return (
               <Link
@@ -132,6 +129,12 @@ export default function StokvelPage(): React.ReactElement {
                       {stokvel.name?.[0]?.toUpperCase() || 'S'}
                     </div>
                     <StatusBadge status={stokvel.isActive ? 'active' : 'inactive'} className={`${stokvel.isActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200'}`} />
+                    {!stokvel.isComplete && (
+                      <StatusBadge
+                        status="incomplete"
+                        className="border-amber-200 bg-amber-50 text-amber-800"
+                      />
+                    )}
                   </div>
 
                   <h3 className="font-semibold text-slate-900 mb-1 group-hover:text-emerald-700 transition-colors">

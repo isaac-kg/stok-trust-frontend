@@ -6,6 +6,9 @@ export interface MyInviteConstitutionSummary {
   membershipRules?: string;
   contributionRules?: string;
   payoutRules?: string;
+  meetingRules?: string;
+  disputeRules?: string;
+  constitutionAmendmentRules?: string;
 }
 
 export interface MyInviteItem {
