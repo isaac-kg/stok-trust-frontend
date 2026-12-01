@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Calendar, FileText, Users } from "lucide-react";
 import {
   Dialog,
@@ -15,7 +16,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   invite: MyInviteItem | null;
-  onAccept: (invite: MyInviteItem) => void;
+  onAccept: (invite: MyInviteItem, constitutionVersion: number) => void;
   onDecline: (invite: MyInviteItem) => void;
   isUpdating: boolean;
 }
@@ -39,6 +40,9 @@ const CONSTITUTION_FIELDS: {
   { key: "membershipRules", label: "Membership" },
   { key: "contributionRules", label: "Contributions" },
   { key: "payoutRules", label: "Payouts" },
+  { key: "meetingRules", label: "Meetings" },
+  { key: "disputeRules", label: "Disputes" },
+  { key: "constitutionAmendmentRules", label: "Amendments" },
 ];
 
 function statusBadgeClass(status: MyInviteStatus): string {
@@ -59,9 +63,24 @@ export function InviteDetailModal({
   onDecline,
   isUpdating,
 }: Props): React.ReactElement {
+  const [agreedToConstitution, setAgreedToConstitution] = useState(false);
+  const [agreedInviteId, setAgreedInviteId] = useState<string | null>(null);
+  const hasAgreed =
+    Boolean(invite) &&
+    agreedInviteId === invite?._id &&
+    agreedToConstitution;
+
+  function handleOpenChange(nextOpen: boolean): void {
+    if (!nextOpen) {
+      setAgreedToConstitution(false);
+      setAgreedInviteId(null);
+    }
+    onOpenChange(nextOpen);
+  }
+
   if (!invite) {
     return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="sm:max-w-lg" />
       </Dialog>
     );
@@ -85,7 +104,7 @@ export function InviteDetailModal({
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <div className="border-b border-slate-100 bg-gradient-to-br from-emerald-50 via-white to-teal-50/50 px-6 pb-5 pt-6">
           <DialogHeader className="space-y-3">
@@ -196,9 +215,29 @@ export function InviteDetailModal({
               </div>
             </div>
           ) : (
-            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
-              No constitution summary is available for this invite.
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              This stokvel has no constitution yet. Contact one of its admins;
+              you cannot accept this invite until the constitution is available.
             </p>
+          )}
+
+          {invite.status === "pending" && constitutionEntries.length > 0 && (
+            <label className="flex items-start gap-2 rounded-lg border border-slate-200 px-3 py-3 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-emerald-600"
+                checked={hasAgreed}
+                onChange={(event) => {
+                  setAgreedInviteId(invite._id);
+                  setAgreedToConstitution(event.target.checked);
+                }}
+                disabled={isUpdating}
+              />
+              <span>
+                I have read and agree to the constitution for this stokvel
+                (version {invite.constitution?.version}).
+              </span>
+            </label>
           )}
         </div>
 
@@ -217,8 +256,16 @@ export function InviteDetailModal({
               <Button
                 type="button"
                 className="w-full sm:w-auto"
-                onClick={() => onAccept(invite)}
-                disabled={isUpdating}
+                onClick={() => {
+                  if (invite.constitution?.version) {
+                    onAccept(invite, invite.constitution.version);
+                  }
+                }}
+                disabled={
+                  isUpdating ||
+                  !hasAgreed ||
+                  !invite.constitution?.version
+                }
               >
                 {isUpdating ? "Updating…" : "Accept invite"}
               </Button>

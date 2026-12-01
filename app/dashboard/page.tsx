@@ -5,7 +5,6 @@ import { useAppSelector } from '@/store/hooks';
 import StatCard from '@/components/shared/StatCard';
 import {
   Users,
-  Wallet,
   TrendingUp,
   Vote,
 } from 'lucide-react';
@@ -13,11 +12,21 @@ import ReputationBadge, { getReputationLevel } from '@/components/shared/Reputab
 import FinancialAdvisor from '@/components/components/FinencialAdvisor';
 import BudgetCalculator from '@/components/components/BudgetCalculator';
 import { useGetMyCredScoreQuery } from '@/features/cred-score/cred-score-api';
+import { useGetMyActiveStokvelCountQuery } from '@/features/stokvel/stokvel-api';
 
 
 export default function DashboardPage(): React.ReactElement {
-  const [budgetData, setBudgetData] = useState<any>(null);
+  const [budgetData, setBudgetData] = useState<unknown>(null);
   const user = useAppSelector((state) => state.auth.user);
+  const {
+    data: stokvelCount,
+    isLoading: isStokvelCountLoading,
+    isUninitialized: isStokvelCountUninitialized,
+    isError: isStokvelCountError,
+  } = useGetMyActiveStokvelCountQuery(undefined, {
+    skip: !user?._id,
+    refetchOnMountOrArgChange: true,
+  });
   const {
     data: scoreRecord,
     isLoading,
@@ -29,10 +38,9 @@ export default function DashboardPage(): React.ReactElement {
   });
   const isScoreLoading = isLoading || isUninitialized;
   const stats = {
-    myStokvels: 0,
-    pendingPayments: 0,
     openVotes: 0,
   }
+  const isStokvelCountPending = isStokvelCountLoading || isStokvelCountUninitialized;
   const trustScore = scoreRecord?.credScore;
 
   return (
@@ -57,11 +65,18 @@ export default function DashboardPage(): React.ReactElement {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-8">
         <StatCard
           icon={Users}
           label="My Stokvels"
-          value={stats.myStokvels}
+          value={
+            isStokvelCountPending
+              ? "Loading…"
+              : isStokvelCountError
+                ? "—"
+                : stokvelCount?.count ?? 0
+          }
+          subValue={isStokvelCountError ? "Unable to load" : undefined}
           iconBg="bg-emerald-100"
           iconColor="text-emerald-600"
         />
@@ -72,13 +87,6 @@ export default function DashboardPage(): React.ReactElement {
           subValue={isScoreError ? "Unable to load" : "out of 100"}
           iconBg="bg-blue-100"
           iconColor="text-blue-600"
-        />
-        <StatCard
-          icon={Wallet}
-          label="Pending Payments"
-          value={stats.pendingPayments}
-          iconBg="bg-amber-100"
-          iconColor="text-amber-600"
         />
         <StatCard
           icon={Vote}

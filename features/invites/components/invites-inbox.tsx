@@ -123,11 +123,15 @@ export function InvitesInbox(): React.ReactElement {
   async function handleInviteDecision(
     invite: MyInviteItem,
     newInviteStatus: "accepted" | "declined",
+    constitutionVersion?: number,
   ): Promise<void> {
     try {
       await updateInvite({
         code: invite.inviteCode,
         newInviteStatus,
+        ...(newInviteStatus === "accepted"
+          ? { termsAccepted: true, constitutionVersion }
+          : {}),
       }).unwrap();
       toast.success(
         newInviteStatus === "accepted"
@@ -215,7 +219,9 @@ export function InvitesInbox(): React.ReactElement {
         open={detailOpen}
         onOpenChange={setDetailOpen}
         invite={selected}
-        onAccept={(invite) => handleInviteDecision(invite, "accepted")}
+        onAccept={(invite, constitutionVersion) =>
+          handleInviteDecision(invite, "accepted", constitutionVersion)
+        }
         onDecline={(invite) => handleInviteDecision(invite, "declined")}
         isUpdating={isUpdating}
       />
