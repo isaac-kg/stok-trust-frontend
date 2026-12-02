@@ -183,7 +183,7 @@ export default function StokvelBankingModal({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <div className="border-b border-slate-100 bg-gradient-to-br from-emerald-50 via-white to-teal-50/60 px-6 pb-5 pt-6">
           <DialogHeader className="space-y-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+            <div className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 sm:flex">
               <Landmark className="h-5 w-5" />
             </div>
             <div>
