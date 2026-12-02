@@ -102,8 +102,13 @@ export default function StokvelOverview({
 
   return (
     <div className="p-6">
-      <Dialog open={isIncomplete} onOpenChange={() => undefined}>
-        <DialogContent className="[&>button]:hidden" aria-describedby="constitution-required-description">
+      <Dialog
+        open={isIncomplete}
+        onOpenChange={(open) => {
+          if (!open) router.push("/dashboard/stokvel");
+        }}
+      >
+        <DialogContent aria-describedby="constitution-required-description">
           <DialogHeader className="px-6 pt-6">
             <DialogTitle>Constitution required</DialogTitle>
             <DialogDescription id="constitution-required-description">
@@ -116,12 +121,24 @@ export default function StokvelOverview({
                 Create the constitution to complete this stokvel and enable its
                 features for members.
               </p>
-              <Button
-                className="w-full"
-                onClick={() => router.push(`/dashboard/constitution-builder/${id}`)}
-              >
-                Create constitution
-              </Button>
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  onClick={() => router.push("/dashboard/stokvel")}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="w-full sm:w-auto"
+                  onClick={() =>
+                    router.push(`/dashboard/constitution-builder/${id}`)
+                  }
+                >
+                  Create constitution
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="space-y-4 p-6 pt-2">
